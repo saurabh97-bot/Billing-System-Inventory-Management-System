@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category List - Grocery POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-bg: #1a252f;
+            --main-bg: #f4f7f6; /* Soft grey background from screenshots */
+            --primary: #6366f1; /* Purple brand color */
+            --success: #10b981;   /* Green */
+            --secondary: #94a3b8;
+            --danger: #ef4444;    /* Red */
+            --text-main: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            background: var(--main-bg);
+            height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo { font-weight: 600; font-size: 1.4rem; margin-bottom: 40px; color: var(--primary); }
+
+        .nav-link {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover { color: white; background: rgba(255,255,255,0.05); }
+        .nav-link.active { background: white; color: var(--text-main); font-weight: 600; }
+
+        /* Main Content Container */
+        .viewport { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        .top-header {
+            background: white;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-info { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.9rem; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #cbd5e1; }
+
+        .main-container { flex: 1; padding: 30px; overflow-y: auto; }
+
+        .breadcrumb-card {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Table Styling */
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { 
+            text-align: left; padding: 15px; 
+            background: #f8fafc; color: #64748b; 
+            font-size: 0.75rem; text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+        }
+        td { padding: 14px 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+
+        tbody tr:nth-child(even) { background-color: #fcfcfc; }
+
+        /* Badges & Buttons */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+        }
+
+        .bg-active {
+            background-color: var(--success) !important; /* Green */
+        }
+
+        .bg-inactive {
+            background-color: var(--danger) !important;  /* Red */
+        }
+        
+
+        .btn-purple {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .action-btn {
+            border: none; background: none; 
+            cursor: pointer; font-size: 1.1rem; padding: 5px;
+            transition: transform 0.1s;
+        }
+        .action-btn:hover { transform: scale(1.1); }
+
+        /* Modal styling exactly from the image */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white; padding: 30px; border-radius: 16px;
+            width: 450px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        .form-group input, .form-group textarea, .form-group select { 
+            width: 100%; padding: 12px; border: 1px solid var(--border-color); 
+            border-radius: 8px; box-sizing: border-box; font-family: inherit;
+        }
+
+        .modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-cancel { background: #94a3b8; color: white; flex: 1; }
+        .btn-save { background: var(--primary); color: white; flex: 1; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">Grocery POS</div>
+    <a href="#" class="nav-link">🏠 Home</a>
+    <a href="{% url 'category_list' %}" class="nav-link active">📋 Category List</a>
+    <a href="#" class="nav-link">📦 Product List</a>
+    <a href="#" class="nav-link">💳 POS</a>
+    <a href="#" class="nav-link">📈 Sales</a>
+</div>
+
+<div class="viewport">
+    <div class="top-header">
+        <div class="user-info"><div class="avatar"></div>Administrator</div>
+    </div>
+
+    <div class="main-container">
+        <div class="breadcrumb-card">
+            <h2 style="margin: 0; font-size: 1.25rem;">Category List</h2>
+            <button class="btn-purple" onclick="openAddModal()">+ Add New Category</button>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px; text-align: center;">#</th>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                    <tr>
+                        <td style="text-align: center;">{{ forloop.counter }}</td>
+                        <td><strong>{{ cat.name }}</strong></td>
+                        <td>{{ cat.description }}</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge {% if cat.status == 'Active' %}bg-active{% else %}bg-inactive{% endif %}">
+                            {{ cat.status }}
+                        </span>
+                        </td>
+                        <td style="text-align: center;">
+                            <button class="action-btn" 
+                                    onclick="openEditModal('{{ cat.id }}', '{{ cat.name|escapejs }}', '{{ cat.description|escapejs }}', '{{ cat.status }}')" 
+                                    title="Edit">✏️</button>
+                            
+                            <form action="{% url 'delete_category' cat.id %}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this category?')">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn" style="color: #ef4444;">🗑️</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: #94a3b8;">No categories found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="categoryModal">
+    <div class="modal-content">
+        <h3 id="modalTitle" style="margin-top: 0; margin-bottom: 20px;">New Category Details</h3>
+        
+        <form method="POST" action="{% url 'category_list' %}">
+            {% csrf_token %}
+            <input type="hidden" name="category_id" id="catId">
+            
+            <div class="form-group">
+                <label>Category Name</label>
+                <input type="text" name="name" id="catName" required placeholder="Enter name...">
+            </div>
+            
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" id="catDesc" rows="3" placeholder="Enter brief description..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" id="catStatus">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn-purple btn-save">Save Category</button>
+                <button type="button" class="btn-purple btn-cancel" onclick="closeModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openAddModal() {
+        document.getElementById('modalTitle').innerText = "New Category Details";
+        document.getElementById('catId').value = ""; // Clear ID for new
+        document.getElementById('catName').value = "";
+        document.getElementById('catDesc').value = "";
+        document.getElementById('catStatus').value = "Active";
+        document.getElementById('categoryModal').style.display = 'flex';
+    }
+
+    function openEditModal(id, name, desc, status) {
+        document.getElementById('modalTitle').innerText = "Edit Category Details";
+        document.getElementById('catId').value = id;
+        document.getElementById('catName').value = name;
+        document.getElementById('catDesc').value = desc;
+        document.getElementById('catStatus').value = status;
+        document.getElementById('categoryModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('categoryModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        let modal = document.getElementById('categoryModal');
+        if (event.target == modal) closeModal();
+    }
+</script>
+
+</body>
+</html>

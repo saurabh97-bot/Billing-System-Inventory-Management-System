@@ -1,0 +1,239 @@
+{% load l10n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales List | Grocery POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-bg: #1a252f;
+            --main-bg: #f4f7f6;
+            --primary-purple: #6366f1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body { font-family: 'Inter', sans-serif; margin: 0; display: flex; background: var(--main-bg); color: var(--text-main); }
+        
+        .sidebar { width: 260px; background: var(--sidebar-bg); color: white; padding: 25px; flex-shrink: 0; min-height: 100vh;}
+        .main-content { flex: 1; display: flex; flex-direction: column; }
+        
+        .top-header { background: white; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .user-info { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        .avatar { width: 35px; height: 35px; border-radius: 50%; background: #cbd5e1; color: white; display: flex; justify-content: center; align-items: center; font-weight: 600; font-size: 14px;}
+        
+        .nav-link { padding: 12px 15px; margin-bottom: 5px; display: block; color: #94a3b8; text-decoration: none; border-radius: 8px;}
+        .nav-link:hover { color: white; background: rgba(255,255,255,0.05);}
+        .nav-link.active { background: #fff; color: #0f172a; font-weight: 600;}
+
+        .page-container { padding: 40px; flex: 1;}
+        .breadcrumb-card { background: white; padding: 15px 25px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 25px; color: var(--text-muted); font-size: 1.1rem; }
+        
+        .table-card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border-color);}
+        table { width: 100%; border-collapse: collapse;}
+        th { text-align: left; padding: 15px; background: #fff; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-color);}
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem;}
+        
+        .text-center { text-align: center;}
+        .col-total { font-weight: 500;}
+        .col-tax { font-size: 0.85rem; color: #1e293b;}
+        
+        .action-btn-group { display: flex; gap: 6px; justify-content: center;}
+        .btn-action { background: #fff; border: 1px solid var(--border-color); color: var(--text-muted); width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s;}
+        .btn-action:hover { border-color: #cbd5e1; background: #f8fafc;}
+        
+        .footer { text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 30px 0;}
+
+        /* Modal Styles for Receipt Overlay */
+        .modal-overlay {
+            display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+            background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;
+        }
+        .modal-content { background:white; width: 500px; border-radius: 4px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .modal-header { padding: 12px 15px; border-bottom: 1px solid #eee; font-weight: 600; }
+        .modal-body { padding: 20px; font-family: sans-serif; color: #333; }
+        .modal-footer { padding: 10px 15px; background: #fff; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 8px; }
+
+        /* Receipt specific styling to match image */
+        .receipt-table th { color: #000; font-size: 0.9rem; text-transform: none; border-bottom: 1px solid #ccc; padding: 8px 0; }
+        .receipt-summary-item { display: flex; justify-content: space-between; margin-bottom: 3px; font-weight: 600; }
+        
+        .btn-print { background: #fff; border: 1px solid #ccc; padding: 6px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .btn-close { background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-area" style="color:var(--primary-purple); font-size: 1.4rem; font-weight:600; margin-bottom: 40px;">Grocery POS</div>
+    <a href="#" class="nav-link">Home</a>
+    <a href="#" class="nav-link">Category List</a>
+    <a href="#" class="nav-link">Product List</a>
+    <a href="#" class="nav-link">POS</a>
+    <a href="#" class="nav-link active">Sales</a>
+</div>
+
+<div class="main-content">
+    <div class="top-header">
+        <div class="user-info">
+            <div class="avatar">A</div>
+            Administrator
+        </div>
+    </div>
+    
+    <div class="page-container">
+        <div class="breadcrumb-card">Sales List</div>
+        
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Datetime</th>
+                        <th>Trans. Code</th>
+                        <th>Total</th>
+                        <th>Tax Inclusive</th>
+                        <th class="text-center">Items</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in sales %}
+                    <tr>
+                        <td>{{ entry.sale_instance.id }}</td>
+                        <td>{{ entry.sale_instance.date_created|date:"Y-m-d H:i" }}</td>
+                        <td>{{ entry.sale_instance.transaction_code }}</td>
+                        
+                        {% localize off %}
+                        <td class="col-total">{{ entry.sale_instance.grand_total }}</td>
+                        {% endlocalize %}
+                        
+                        <td class="col-tax">{{ entry.tax_ui_display }}</td>
+                        
+                        <td class="text-center">{{ entry.item_count }}</td>
+                        <td class="text-center">
+                            <div class="action-btn-group">
+                                <button class="btn-action" title="View Details" onclick="viewReceipt('{{ entry.sale_instance.id }}')">📄</button>
+                                <button class="btn-action" style="color:#ef4444;" title="Delete Record">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center" style="padding: 30px; color: var(--text-muted);">No sales records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="modal-overlay" id="receiptModal">
+            <div class="modal-content">
+                <div class="modal-header">Transaction's Receipt</div>
+                <div class="modal-body" id="receiptArea">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0; font-size: 1.1rem;">Grocery POS</h3>
+                        <p style="margin: 0; font-size: 0.9rem; font-weight: 600;">Unofficial Receipt</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px; font-size: 0.95rem;">
+                        <div id="rDate">Data: </div>
+                        <div id="rTrans">Transaction Code: </div>
+                    </div>
+
+                    <table class="receipt-table" style="width: 100%; margin-bottom: 10px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">Qty</th>
+                                <th>Product</th>
+                                <th style="text-align: right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="receiptItems">
+                            </tbody>
+                    </table>
+
+                    <div style="border-top: 1px solid #000; padding-top: 8px; font-size: 1rem;">
+                        <div class="receipt-summary-item">
+                            <span>Total</span>
+                            <span id="rTotal">0.0</span>
+                        </div>
+                        <div class="receipt-summary-item">
+                            <span>Tax (inclusive): <span id="rTaxRate">0</span>%</span>
+                            <span id="rTaxAmt">0.0</span>
+                        </div>
+                        <div class="receipt-summary-item">
+                            <span>Tendered</span>
+                            <span id="rTendered">0.0</span>
+                        </div>
+                        <div class="receipt-summary-item">
+                            <span>Change</span>
+                            <span id="rChange">0.0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-print" onclick="window.print()">
+                        <span style="font-size: 1.1rem;">🖨️</span> Print
+                    </button>
+                    <button class="btn-close" onclick="document.getElementById('receiptModal').style.display='none'">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            © {{ current_year }} Grocery POS System | Powered by Your Company
+        </div>
+    </div>
+</div>
+
+<script>
+    async function viewReceipt(saleId) {
+        try {
+            const response = await fetch(`/get-sale-details/${saleId}/`);
+            if (!response.ok) throw new Error('Response not OK');
+            const data = await response.json();
+
+            // Populate Header Data
+            document.getElementById('rDate').innerText = "Data: " + data.date;
+            document.getElementById('rTrans').innerText = "Transaction Code: " + data.transaction_code;
+            
+            // Populate Summary with consistent decimal places from image
+            document.getElementById('rTotal').innerText = parseFloat(data.grand_total).toLocaleString(undefined, {minimumFractionDigits: 1});
+            document.getElementById('rTaxRate').innerText = parseFloat(data.tax_rate).toFixed(1);
+            document.getElementById('rTaxAmt').innerText = parseFloat(data.tax_amount).toFixed(2);
+            document.getElementById('rTendered').innerText = parseFloat(data.tendered || 0).toLocaleString(undefined, {minimumFractionDigits: 1});
+            document.getElementById('rChange').innerText = parseFloat(data.change || 0).toLocaleString(undefined, {minimumFractionDigits: 1});
+
+            // Build Items Table matching the multi-line style in image_16e89f.png
+            let itemsHtml = "";
+            data.items.forEach(item => {
+                itemsHtml += `
+                    <tr style="vertical-align: top;">
+                        <td style="padding: 10px 0; font-weight: bold;">${item.qty}</td>
+                        <td style="padding: 10px 0;">
+                            <div style="font-weight: bold;">${item.full_name}</div>
+                            <div style="font-size: 0.85rem; color: #333;">${parseFloat(item.unit_price).toFixed(1)}</div>
+                        </td>
+                        <td style="padding: 10px 0; text-align: right; font-weight: bold;">
+                            ${parseFloat(item.total).toFixed(1)}
+                        </td>
+                    </tr>`;
+            });
+            
+            document.getElementById('receiptItems').innerHTML = itemsHtml;
+            document.getElementById('receiptModal').style.display = 'flex';
+            
+        } catch (error) {
+            console.error("Receipt Error:", error);
+            alert("Could not load receipt. Please check server connection.");
+        }
+    }
+</script>
+
+</body>
+</html>
